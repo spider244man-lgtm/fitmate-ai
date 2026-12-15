@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitMate AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #0b1215; color: #eef4f7; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    header { background: #111b21; border-bottom: 1px solid #233540; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .logo { width: 30px; height: 30px; border-radius: 50%; background: #3ddc84; color: #062112; display: grid; place-items: center; font-weight: 900; }
+    button.btn-sec { background: #16232b; color: #eef4f7; border: 1px solid #233540; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+    .main { display: flex; flex: 1; overflow: hidden; position: relative; }
+    aside { width: 280px; background: #111b21; border-right: 1px solid #233540; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    aside.hidden { display: none; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.8rem; color: #8fa3b0; }
+    select, input { background: #16232b; color: #eef4f7; border: 1px solid #233540; padding: 9px 10px; border-radius: 8px; font-size: 0.88rem; outline: none; }
+    .chat-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .messages { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .welcome { margin: auto; text-align: center; max-width: 460px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+    .chip { background: #16232b; border: 1px solid #233540; color: #eef4f7; padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
+    .msg { max-width: 80%; padding: 12px 16px; border-radius: 14px; line-height: 1.5; font-size: 0.94rem; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: #3ddc84; color: #052211; font-weight: 500; }
+    .msg.bot { align-self: flex-start; background: #16232b; border: 1px solid #233540; }
+    .input-area { padding: 12px 16px; background: #111b21; border-top: 1px solid #233540; display: flex; gap: 10px; }
+    .input-area input { flex: 1; padding: 12px; border-radius: 10px; font-size: 0.95rem; }
+    .send-btn { background: #3ddc84; color: #052211; border: none; width: 44px; height: 44px; border-radius: 10px; font-weight: bold; font-size: 1.1rem; cursor: pointer; }
+    @media (max-width: 720px) { aside { position: absolute; z-index: 20; height: 100%; left: 0; top: 0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="logo">✦</div><span>FitMate AI</span></div>
+    <div>
+      <button class="btn-sec" onclick="document.getElementById('sidebar').classList.toggle('hidden')">☰ Profile</button>
+      <button class="btn-sec" onclick="localStorage.removeItem('fm_chat');location.reload()">Clear</button>
+    </div>
+  </header>
+  <div class="main">
+    <aside id="sidebar">
+      <h3>Fitness profile</h3>
+      <div class="field"><label>Age</label><select id="age"><option>Under 18</option><option>18 - 25</option><option>26+</option></select></div>
+      <div class="field"><label>Goal</label><select id="goal"><option>General fitness</option><option>Fat loss</option><option>Muscle gain</option><option>Sports stamina</option></select></div>
+      <div class="field"><label>Equipment</label><select id="eq"><option>No equipment (Home)</option><option>Dumbbells / Bands</option><option>Full Gym</option></select></div>
+      <div class="field"><label>Diet</label><select id="food"><option>Indian Vegetarian</option><option>Indian Non-Veg / Egg</option><option>High-protein budget</option></select></div>
+    </aside>
+    <div class="chat-wrap">
+      <div class="messages" id="messages">
+        <div class="welcome" id="welcome">
+          <div style="font-size:2rem;">🌱</div>
+          <h2>Small steps. Strong habits.</h2>
+          <p style="color:#8fa3b0;font-size:0.9rem;">Hey! Ask FitMate anything—no API key needed!</p>
+          <div class="chips">
+            <div class="chip" onclick="ask('Make me a 20-min beginner home workout')">Beginner workout</div>
+            <div class="chip" onclick="ask('How can I improve my running stamina?')">Improve stamina</div>
+            <div class="chip" onclick="ask('Suggest a balanced Indian meal plan')">Balanced Indian meal</div>
+          </div>
+        </div>
+      </div>
+      <div class="input-area">
+        <input type="text" id="inp" placeholder="Message FitMate..." onkeydown="if(event.key==='Enter')send()" />
+        <button class="send-btn" id="btn" onclick="send()">➤</button>
+      </div>
+    </div>
+  </div>
+  <script>
+        const sub = "fitmate-api." + "vedanshmandal77";
+    const URL = "https://" + sub + ".workers.dev/";
+    let hist = JSON.parse(localStorage.getItem("fm_chat") || "[]");
+    const box = document.getElementById("messages");
+    if (hist.length) { document.getElementById("welcome").style.display = "none"; hist.forEach(m => add(m.r, m.t)); }
+    function add(r, t) {
+      document.getElementById("welcome").style.display = "none";
+      const d = document.createElement("div"); d.className = "msg " + r; d.textContent = t;
+      box.appendChild(d); box.scrollTop = box.scrollHeight; return d;
+    }
+    function ask(t) { document.getElementById("inp").value = t; send(); }
+    async function send() {
+      const inp = document.getElementById("inp"), btn = document.getElementById("btn"), t = inp.value.trim();
+      if (!t) return;
+      inp.value = ""; btn.disabled = true; add("user", t); hist.push({ r: "user", t });
+      const bot = add("bot", "Thinking...");
+      const sys = "You are FitMate AI, an encouraging fitness & Indian diet coach. User: Age " + document.getElementById("age").value + ", Goal " + document.getElementById("goal").value + ", Equipment " + document.getElementById("eq").value + ", Diet " + document.getElementById("food").value;
+      const contents = [{ role: "user", parts: [{ text: sys }] }, { role: "model", parts: [{ text: "Ready!" }] }];
+      hist.forEach(m => contents.push({ role: m.r === "user" ? "user" : "model", parts: [{ text: m.t }] }));
+      try {
+        const res = await fetch(URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents }) });
+        const data = await res.json();
+        const rep = data.candidates ? data.candidates[0].content.parts[0].text : "Error: " + JSON.stringify(data);
+        bot.textContent = rep; hist.push({ r: "bot", t: rep }); localStorage.setItem("fm_chat", JSON.stringify(hist));
+      } catch (e) { bot.textContent = "Error: " + e.message; }
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>
