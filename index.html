@@ -4,9 +4,102 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FitMate AI</title>
-    <link rel="manifest" href="manifest.json" />
-  <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
   <style>
+  /* Luxury Splash Screen CSS */
+#luxury-splash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #141414 0%, #050505 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+#luxury-splash.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.luxury-logo-box {
+  position: relative;
+  text-align: center;
+  animation: luxuryReveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.luxury-title {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 3.2rem;
+  font-weight: 800;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShine 2.5s linear infinite;
+  margin: 0;
+  filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.25));
+}
+
+.luxury-line {
+  width: 0;
+  height: 2px;
+  margin: 14px auto;
+  background: linear-gradient(90deg, transparent, #fcf6ba, #b38728, transparent);
+  animation: lineExpand 1.2s ease-out 0.4s forwards;
+}
+
+.made-by {
+  position: absolute;
+  bottom: 40px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: rgba(252, 246, 186, 0.75);
+  opacity: 0;
+  animation: fadeUpText 1s ease-out 0.8s forwards;
+}
+
+@keyframes luxuryReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+    letter-spacing: 14px;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    letter-spacing: 6px;
+  }
+}
+
+@keyframes goldShine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes lineExpand {
+  to {
+    width: 180px;
+  }
+}
+
+@keyframes fadeUpText {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body { background: #0b1215; color: #eef4f7; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
     header { background: #111b21; border-bottom: 1px solid #233540; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; }
@@ -34,6 +127,15 @@
   </style>
 </head>
 <body>
+    <!-- Luxury Opening Animation -->
+<div id="luxury-splash">
+  <div class="luxury-logo-box">
+    <h1 class="luxury-title">FitMate AI</h1>
+    <div class="luxury-line"></div>
+  </div>
+  <div class="made-by">Made by Vedansh</div>
+</div>
+
   <header>
     <div class="brand"><div class="logo">✦</div><span>FitMate AI</span></div>
     <div>
