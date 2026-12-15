@@ -1,0 +1,16 @@
+{
+  "name": "FitMate AI Coach",
+  "short_name": "FitMate AI",
+  "start_url": "/fitmate-ai/",
+  "scope": "/fitmate-ai/",
+  "display": "standalone",
+  "background_color": "#0b1215",
+  "theme_color": "#3ddc84",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233ddc84'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='%230b1215'>✦</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
